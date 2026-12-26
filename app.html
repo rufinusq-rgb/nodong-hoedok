@@ -15,7 +15,7 @@
   --ok:#1f7a4d; --ok-soft:#e1f2e8; --ng:#b3261e; --ng-soft:#fbe4e2; --warn:#b85c00; --warn-soft:#fff0dc;
   --band1:#4fb06c; --band2:#c3e9a6; --band3:#93d35a; --band4:#1f9d55;
   --cs-ink:#8a5a00; --cs-soft:#fbf3e2;
-  --st-ink:#5b35b0; --st-line:#c9b6f2; --st-soft:#f1ebff;
+  --st-ink:light-dark(#00695c,#7fd6c8); --st-line:light-dark(#9fd3cb,#2f6f66); --st-soft:light-dark(#dff4f0,#1d4a44);
   --kw:rgba(255,128,170,.42); --kw-cover:#ffc9da; --kw-edge:#f497b6; --kw-num:#a3355f;
   --shadow:0 6px 24px rgba(20,28,40,.14);
   --f-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
@@ -175,7 +175,8 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .art .dt{font-size:11px;color:var(--ink-3);flex-basis:100%;padding-left:64px;margin-top:-2px}
 .pchip{border:1px solid var(--st-line);background:var(--panel);color:var(--st-ink);border-radius:99px;padding:0 7px;font-size:11px;font-variant-numeric:tabular-nums;line-height:18px}
 .pchip:hover{background:var(--st-soft)}
-.st{cursor:pointer;background:rgba(123,79,214,.10);box-shadow:inset 0 -2px 0 rgba(123,79,214,.75);border-radius:1px;mix-blend-mode:multiply}
+.st{cursor:pointer;background:rgba(0,150,136,.09);box-shadow:inset 0 -2px 0 rgba(0,137,123,.8);border-radius:1px;mix-blend-mode:multiply}
+.law{flex-wrap:wrap}.lawf{flex-basis:100%;font-weight:400;font-size:11px;color:var(--ink-3);line-height:1.3}
 .st:hover{background:rgba(123,79,214,.2)}
 .rv.k-pm{border-color:#c92a2a;background:rgba(201,42,42,.08)}
 .rv.k-cm{border-color:#f08c00;background:rgba(240,140,0,.08)}
@@ -710,7 +711,7 @@ function renderPage(i){if(PG[i])PG[i].dirty=false;
     m.r.forEach(r=>ov.append(boxEl(r,'cm cm-'+m.kind)));
     if(m.note){const r0=m.r[0];const key='t'+Math.round((r0[1]+r0[3]/2)*70);const off=PMOFF[key]||0;PMOFF[key]=off+1;ov.append(el('span',{class:'cmtag '+({rule:'rule',exc:'exc'}[m.kind]||'pos'),style:`left:${pct((D.pages[i].tl||.15)-.006-off*.07)};top:${pct(r0[1]+r0[3]/2)}`},m.note))}}}
   // 조문
-  for(const t of items('stats')){if(t.p!==i||!inCode(t))continue;
+  for(const t of onPage('stats',i)){if(!inCode(t))continue;
     t.r.forEach((r,k)=>{if(R)ov.append(rvBox('stats',t,r,k,statLabel(t),'k-st'));else if(U.st!==false)ov.append(boxEl(r,'st',{title:statLabel(t)+' · 눌러서 조문 목록에서 보기',onclick:ev=>{ev.stopPropagation();showStat(t)}}))})}
   // 미니 분기도 버튼
   if(D.maps)for(const h of onPage('heads',i)){if(!h.w||!D.maps[h.id])continue;
@@ -772,7 +773,11 @@ function blanksInHead(h){const hb=[h.x-.003,h.y-.004,h.w+.006,h.h+.008];return o
 function hiddenByRecall(b){if(!has('recall'))return false;return onPage('heads',b.p).some(h=>h.lv>=4&&h.w&&!trivialHead(h)&&!recallShown.has(h.id)&&blanksInHead(h).includes(b))}
 function qLabel(q){return q==='me'?'내 빈칸':q==='bk'?'교재 빈칸':'쪽지 '+q+'번'}
 let MMOPEN=null;
-const LAWORD=['근로기준법','노동조합 및 노동관계조정법','근로자퇴직급여 보장법','최저임금법','기간제 및 단시간근로자 보호 등에 관한 법률','파견근로자 보호 등에 관한 법률','남녀고용평등과 일·가정 양립 지원에 관한 법률','근로자참여 및 협력증진에 관한 법률','행정소송법','행정심판법','행정소송규칙','행정절차법','행정기본법','행정대집행법','행정조사기본법','행정규제기본법','공공기관의 정보공개에 관한 법률','개인정보 보호법','정부조직법','민사소송법','민사소송규칙','민사집행법','대한민국헌법','민법','노동조합 및 노동관계조정법','근로기준법'];
+const LAWN={'근기법':'근로기준법','노조법':'노동조합 및 노동관계조정법','기간제법':'기간제 및 단시간근로자 보호 등에 관한 법률','파견법':'파견근로자 보호 등에 관한 법률','산안법':'산업안전보건법','산재법':'산업재해보상보험법','남녀고평법':'남녀고용평등과 일·가정 양립 지원에 관한 법률','근퇴법':'근로자퇴직급여 보장법','공무원노조법':'공무원의 노동조합 설립 및 운영 등에 관한 법률','교원노조법':'교원의 노동조합 설립 및 운영 등에 관한 법률','노위법':'노동위원회법','노위규칙':'노동위원회규칙','고령자고용법':'고용상 연령차별금지 및 고령자고용촉진에 관한 법률','여객자동차법':'여객자동차 운수사업법','공유재산법':'공유재산 및 물품 관리법','지방교육자치법':'지방교육자치에 관한 법률','징수법':'고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률','안전보건규칙':'산업안전보건기준에 관한 규칙'};
+const LAWORD=['헌법','근기법','노조법','기간제법','파견법','근퇴법','최저임금법','남녀고평법','고령자고용법','산안법','안전보건규칙','산재법','징수법','노위법','노위규칙','공무원노조법','교원노조법','민법','상법','형법','민사집행법','형사소송법'];
+/* 같은 법끼리 모으고 법 → 시행령 → 시행규칙 → 옛 법(구) 순으로 놓는다 */
+function lawKey(l){const old=/^구 /.test(l)?1:0,b=l.replace(/^구 /,'').replace(/ 시행(령|규칙)$/,''),i=LAWORD.indexOf(b);return [i<0?99:i,b,old,/ 시행령$/.test(l)?1:/ 시행규칙$/.test(l)?2:0]}
+function lawFull(l){const m=l.match(/^(구 )?(.*?)( 시행령| 시행규칙)?$/);return LAWN[m[2]]?(m[1]||'')+LAWN[m[2]]+(m[3]||''):''}
 const CODE_DEFAULT=[];
 function codeLaws(){return CODE_DEFAULT}
 function inCode(t){return true}
@@ -788,9 +793,9 @@ function renderStats(){
   const g=new Map();
   for(const x of ss){const law=x.law||'법령 미상';if(!g.has(law))g.set(law,new Map());const m=g.get(law);const key=x.art*100+(x.sub?+x.sub.replace('의','')||0:0);
     if(!m.has(key))m.set(key,{law,art:x.art,sub:x.sub||'',refs:[]});m.get(key).refs.push(x)}
-  const laws=[...g.keys()].sort((a,b)=>{const ia=LAWORD.indexOf(a),ib=LAWORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'ko')});
-  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. 진도가 늘면 회차별 조문이 여기에 합쳐집니다.'));
-  for(const law of laws){const m=g.get(law);t.append(el('div',{class:'law'},law,el('span',{},m.size+'개 조')));
+  const laws=[...g.keys()].sort((a,b)=>{const x=lawKey(a),y=lawKey(b);return x[0]-y[0]||x[1].localeCompare(y[1],'ko')||x[2]-y[2]||x[3]-y[3]});
+  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. 교재의 청록색 밑줄 조문을 누르면 여기서 그 조문을 찾아 줍니다.'));
+  for(const law of laws){const m=g.get(law);t.append(el('div',{class:'law',title:lawFull(law)},law,el('span',{},m.size+'개 조'),lawFull(law)?el('div',{class:'lawf'},lawFull(law)):null));
     for(const [,a] of [...m.entries()].sort((x,y)=>x[0]-y[0])){
       const pages=[...new Map(a.refs.map(r=>[r.p,r])).values()].sort((x,y)=>x.p-y.p);
       const dts=[...new Set(a.refs.map(r=>r.detail).filter(Boolean))];
@@ -2122,6 +2127,8 @@ async function loadRounds(){
       if(X.quiz&&X.quiz.items){M.quiz=M.quiz||{title:X.quiz.title,items:[]};X.quiz.items.forEach(it=>M.quiz.items.push({...it,q:X.qbase+it.q,no:it.no!=null?it.no:it.q,part:X.quiz.part||X.quiz.title,qt:X.quiz.title,key:'p:'+pid+':'+it.q,dir:'quiz/'+pid+'/'}))}
       for(const b of X.blanks||[]){const r=RO[b.rk];if(!r)continue;M.blanks.push({...b,id:(b.rk===LEG?'':b.rk+':')+b.id,p:b.p+r.start,q:QP(b.q,b.qr)})}
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}
+      /* 조문 표시(추가 파일): 편(rk)과 편 안 쪽(p)으로 적혀 있다 */
+      for(const t of X.stats||[]){const q=RO[t.rk];if(!q||t.p>=q.n)continue;const y={...t,id:(t.rk===LEG?'':t.rk+':')+t.id,p:t.p+q.start};delete y.rk;M.stats.push(y)}
       if(Array.isArray(X.struct))for(const g of X.struct){M.struct=M.struct||[];M.struct.push({...g,dir:'quiz/'+pid+'/'})}
       /* 목차 글자 고침(OCR 오류): 교재 묶음을 다시 넣지 않고 추가 파일로 고친다. old가 맞을 때만 바꾼다 */
       for(const f of X.headfix||[]){const id=(f.rk===LEG?'':f.rk+':')+f.id;const h=M.heads.find(h=>h.id===id);if(h&&(!f.old||h.t===f.old))h.t=f.t}}

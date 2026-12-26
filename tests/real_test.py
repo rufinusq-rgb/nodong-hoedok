@@ -12,6 +12,7 @@ async def main():
         await n.goto(N+'app.html'); await n.wait_for_function("typeof D!=='undefined'&&D&&PG.length&&Store.mode==='db'&&has('blank')",timeout=60000); await n.evaluate('loadWords()'); await n.wait_for_timeout(3000)
         i=json.loads(await n.evaluate("JSON.stringify({p:D.pages.length,h:heads().length,b:items('blanks').length,ov:items('blanks').filter(b=>b.ov).length,ag:items('blanks').filter(b=>b.a).length,d:items('dumunja').length,q:D.quiz.items.length,s:D.qspans.length,sc:D.scholars.reduce((a,g)=>a+g.items.length,0),t:D.title,an:answerBlocks().length,hc:headCounts().size})")); print(i)
         ck('쪽 613',i['p']==613); ck('쪽 번호 순서',await n.evaluate("D.pages.every((p,k)=>!k||+p.label>+D.pages[k-1].label)")); ck('판례 89문항',i['q']==89); ck('답 범위 있음',await n.evaluate("D.quiz.items.every(it=>D.qspans.some(s=>s.q===it.q))")); ck('문항마다 빈칸',await n.evaluate("D.quiz.items.every(it=>items('blanks').some(b=>b.q===it.q))"))
+        ck('조문 1049곳·좌표',await n.evaluate("D.stats.length===1049&&D.stats.every(t=>t.law&&t.p>=0&&t.p<613&&t.r.every(r=>r[0]>=0&&r[2]>0&&r[0]+r[2]<1&&r[1]+r[3]<1))"))
         ck('두문자 글자 있음',await n.evaluate("items('dumunja').every(d=>dmT(d).every(t=>dmChar(t)))"))
         ck('겹치는 띠·빈칸 좌표 범위',await n.evaluate("items('blanks').every(b=>b.r.every(r=>r[0]>=0&&r[1]>0&&r[2]>0&&r[0]+r[2]<=1.01&&r[1]+r[3]<1))"))
         for lb in (24,31,265,406,154,488):
