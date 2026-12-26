@@ -175,6 +175,21 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .art .dt{font-size:11px;color:var(--ink-3);flex-basis:100%;padding-left:64px;margin-top:-2px}
 .pchip{border:1px solid var(--st-line);background:var(--panel);color:var(--st-ink);border-radius:99px;padding:0 7px;font-size:11px;font-variant-numeric:tabular-nums;line-height:18px}
 .pchip:hover{background:var(--st-soft)}
+.cs{cursor:pointer;border-bottom:1.5px dotted #d9480f;background:rgba(217,72,15,.05)}
+.trb{display:flex;gap:6px;flex-wrap:wrap;margin:4px 6px 8px}.trb button{font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid var(--st-line);background:var(--st-soft);color:var(--st-ink);cursor:pointer}.trb button[aria-pressed="true"]{background:var(--st-ink);color:var(--panel)}
+.trn{font-size:11px;color:var(--ink-3);padding:0 6px 4px}.exr{cursor:pointer}.exr .ext{font-size:13px}.exr .dt2{flex-basis:100%;font-size:11px;color:var(--ink-3)}
+.lawm{font-size:12px;color:var(--ink-3)}.lawtx{font-size:15px;line-height:1.65}.lawtx .ll{margin:3px 0;padding:0 4px;border-radius:4px}.lawtx .ho{padding-left:20px}.lawtx .mok{padding-left:38px}.lawtx .on{background:var(--st-soft);box-shadow:inset 3px 0 0 var(--st-ink)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.csx{cursor:pointer;display:grid;gap:4px}
+.ovl{position:fixed;inset:0;z-index:70;background:#15181d;display:flex;flex-direction:column;color:#e6e8ec;padding-top:env(safe-area-inset-top,0px)}
+.ovl .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid #2a2f38}.ovl .bar b{font-size:14px}.ovl .sp{flex:1}.ovl .cnt{font-size:13px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+.ovl button,.ovl select{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid #3a414d;background:#22272f;color:#e6e8ec;cursor:pointer}.ovl select{max-width:210px}.ovl button:disabled{opacity:.35}.ovl button[aria-pressed="true"]{background:#c9a227;border-color:#c9a227;color:#1b1b1b;font-weight:700}
+.ovl .scr{flex:1;overflow:auto;padding:12px 12px 70px;-webkit-overflow-scrolling:touch}.ovl .cd{max-width:1000px;margin:0 auto 18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-content:start}.ovl .hd{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ovl .hd b{font-size:17px}.ovl .dim{font-size:12px;color:#9aa3b2;font-weight:400}
+.ovl .gh{max-width:1000px;margin:18px auto 10px;font-weight:700;color:#7fd6c8;border-bottom:1px solid #2a2f38;padding-bottom:4px}
+.ovl .lb{font-size:12px;font-weight:700;color:#7fd6c8;margin-bottom:4px}.ovl .crs{background:#fff;border-radius:6px;padding:4px;display:grid;gap:2px;justify-items:center}.ovl .crs .crop{border:0;border-radius:0}.ovl .crs .cv{background:#0f766e;box-shadow:none;border-radius:2px;cursor:default}
+.ovl .rv1{padding:16px;font-size:15px;font-weight:600;border-style:dashed;border-color:#7fd6c8;color:#7fd6c8;background:#1b2126}
+.ovl .jd{display:flex;gap:10px}.ovl .jd button{flex:1;padding:13px;font-size:15px;font-weight:700}.ovl .jd .ok{background:#1f5c40;border-color:#2f8a5f}.ovl .jd .ng{background:#6b2622;border-color:#a33a34}
+.ovl .bg{font-size:11px;padding:2px 7px;border-radius:99px;background:#2a2f38;color:#c6ccd8}.ovl .bg.a{background:#41601f;color:#e4f7c8}.ovl .bg.e{background:#6b4a12;color:#ffe2a8}.ovl .bg.p{background:#5e3440;color:#ffd0da}.ovl .bg.ng{background:#6b2622;color:#ffd5d2}.ovl .bg.ok{background:#1f5c40;color:#cdf5df}
+.ovl .lw{background:#1b2026;border-radius:10px;padding:12px 14px;gap:8px;content-visibility:auto;contain-intrinsic-size:auto 220px}.ovl .lawtx .on{background:#1d4a44;box-shadow:inset 3px 0 0 #7fd6c8}.ovl .fold{max-height:210px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}.ovl .cvr,.ovl .mr{justify-self:start}.ovl .pchip{padding:1px 9px;font-size:12px}
 .st{cursor:pointer;background:rgba(0,150,136,.09);box-shadow:inset 0 -2px 0 rgba(0,137,123,.8);border-radius:1px;mix-blend-mode:multiply}
 .law{flex-wrap:wrap}.lawf{flex-basis:100%;font-weight:400;font-size:11px;color:var(--ink-3);line-height:1.3}
 .st:hover{background:rgba(123,79,214,.2)}
@@ -447,7 +462,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
       <button class="tb" id="hlShowBtn" aria-pressed="true" title="내가 칠한 형광펜 보이기·숨기기">형광펜</button>
       <button class="tb" id="kwBtn" aria-pressed="true" title="읽기 화면에서 쪽지시험 키워드에 연분홍 형광펜">키워드</button>
       <button class="tb" id="qsBtn" aria-pressed="true" title="쪽지시험 답이 있는 범위를 왼쪽 여백에 보라 세로선으로 표시">쪽지 범위</button>
-      <button class="tb" id="stBtn" aria-pressed="true" title="조문 표시">조문</button>
+      <button class="tb" id="stBtn" aria-pressed="true" title="조문·판례번호 밑줄 보이기">조문·판례 밑줄</button>
       <button class="tb" id="cmBtn" aria-pressed="true" title="판례의 쟁점·사실·결론 표시">판례</button>
       <button class="tb" id="pmBtn" aria-pressed="true" title="공헌·비판 같은 짝 구조를 여백에 표시">공헌·비판</button>
       <div class="seg" role="group" aria-label="눈 편한 보기" id="eyeSeg">
@@ -712,7 +727,9 @@ function renderPage(i){if(PG[i])PG[i].dirty=false;
     if(m.note){const r0=m.r[0];const key='t'+Math.round((r0[1]+r0[3]/2)*70);const off=PMOFF[key]||0;PMOFF[key]=off+1;ov.append(el('span',{class:'cmtag '+({rule:'rule',exc:'exc'}[m.kind]||'pos'),style:`left:${pct((D.pages[i].tl||.15)-.006-off*.07)};top:${pct(r0[1]+r0[3]/2)}`},m.note))}}}
   // 조문
   for(const t of onPage('stats',i)){if(!inCode(t))continue;
-    t.r.forEach((r,k)=>{if(R)ov.append(rvBox('stats',t,r,k,statLabel(t),'k-st'));else if(U.st!==false)ov.append(boxEl(r,'st',{title:statLabel(t)+' · 눌러서 조문 목록에서 보기',onclick:ev=>{ev.stopPropagation();showStat(t)}}))})}
+    t.r.forEach((r,k)=>{if(R)ov.append(rvBox('stats',t,r,k,statLabel(t),'k-st'));else if(U.st!==false)ov.append(boxEl(r,'st',{title:statLabel(t)+' · 눌러서 조문 보기',onclick:ev=>{ev.stopPropagation();lawPop(t)}}))})}
+  // 판례번호
+  if(!R&&U.st!==false&&D.cases)for(const c of onPage('cases',i))c.r.forEach(r=>ov.append(boxEl(r,'cs',{title:c.no+' · 눌러서 보기',onclick:ev=>{ev.stopPropagation();casePop(c.no)}})));
   // 미니 분기도 버튼
   if(D.maps)for(const h of onPage('heads',i)){if(!h.w||!D.maps[h.id])continue;
     const open=MMOPEN===h.id;
@@ -783,7 +800,7 @@ function codeLaws(){return CODE_DEFAULT}
 function inCode(t){return true}
 function statLabel(t){return (t.law||'법령 미상')+' 제'+t.art+'조'+(t.sub||'')+(t.detail?' '+t.detail:'')}
 let SIDE='toc';
-function setSide(v){SIDE=v;$('#tabToc').setAttribute('aria-pressed',String(v==='toc'));$('#tabSc').setAttribute('aria-pressed',String(v==='sc'));$('#side').classList.toggle('sc',v==='sc'||v==='dm'||v==='gz'||v==='an');{const g=$('#tabGz');if(g)g.setAttribute('aria-pressed',String(v==='gz'))}{const g=$('#tabAn');if(g)g.setAttribute('aria-pressed',String(v==='an'))}$('#tabDm').setAttribute('aria-pressed',String(v==='dm'));$('#tabSt').setAttribute('aria-pressed',String(v==='st'));$('#q').value='';renderTree()}
+function setSide(v){SIDE=v;$('#tabToc').setAttribute('aria-pressed',String(v==='toc'));$('#tabSc').setAttribute('aria-pressed',String(v==='sc'));$('#side').classList.toggle('sc',v==='sc'||v==='dm'||v==='gz'||v==='an');{const g=$('#tabGz');if(g)g.setAttribute('aria-pressed',String(v==='gz'))}{const g=$('#tabAn');if(g)g.setAttribute('aria-pressed',String(v==='an'))}$('#tabDm').setAttribute('aria-pressed',String(v==='dm'));$('#tabSt').setAttribute('aria-pressed',String(v==='st'));$('#q').value='';renderTree();if(v==='toc')followTree();else $('#tree').scrollTop=0}
 function showStat(t){if(!U.side&&window.innerWidth>820){U.side=true;applyLayout(true);saveU()}if(window.innerWidth<=820)$('#side').classList.add('open');setSide('st');
   setTimeout(()=>{const e=document.querySelector('[data-art="'+CSS.escape((t.law||'')+'|'+t.art+(t.sub||''))+'"]');if(e){e.scrollIntoView({block:'center'});e.style.background='var(--st-soft)';setTimeout(()=>e.style.background='',1600)}},60)}
 function renderStats(){
@@ -794,7 +811,7 @@ function renderStats(){
   for(const x of ss){const law=x.law||'법령 미상';if(!g.has(law))g.set(law,new Map());const m=g.get(law);const key=x.art*100+(x.sub?+x.sub.replace('의','')||0:0);
     if(!m.has(key))m.set(key,{law,art:x.art,sub:x.sub||'',refs:[]});m.get(key).refs.push(x)}
   const laws=[...g.keys()].sort((a,b)=>{const x=lawKey(a),y=lawKey(b);return x[0]-y[0]||x[1].localeCompare(y[1],'ko')||x[2]-y[2]||x[3]-y[3]});
-  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. 교재의 청록색 밑줄 조문을 누르면 여기서 그 조문을 찾아 줍니다.'));
+  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. 교재의 청록색 밑줄을 누르면 조문 원문이 뜹니다.'),D.lawtx?el('div',{class:'trb'},el('button',{onclick:()=>trOpen('law','quiz')},'조문 훈련'),el('button',{onclick:()=>trOpen('law','list')},'조문만 모아보기')):'');
   for(const law of laws){const m=g.get(law);t.append(el('div',{class:'law',title:lawFull(law)},law,el('span',{},m.size+'개 조'),lawFull(law)?el('div',{class:'lawf'},lawFull(law)):null));
     for(const [,a] of [...m.entries()].sort((x,y)=>x[0]-y[0])){
       const pages=[...new Map(a.refs.map(r=>[r.p,r])).values()].sort((x,y)=>x.p-y.p);
@@ -1246,6 +1263,8 @@ function followTree(){if(SIDE!=='toc'||Date.now()<NOFOLLOW)return;const T=$('#tr
 let SCH='all';const SCH_OPEN=new Set();
 function renderScholars(){const t=$('#tree');t.textContent='';const G=D.scholars||[];
   if(!G.length){t.append(el('div',{class:'empty'},'A급 판례 정리가 아직 없습니다'));return}
+  if(D.boxes)t.append(el('div',{class:'trb'},el('button',{onclick:()=>trOpen('case','quiz')},'판례 훈련'),el('button',{onclick:()=>trOpen('case','list')},'판례만 모아보기'),D.exams?el('button',{'aria-pressed':String(SCH==='ex'),onclick:()=>{SCH=SCH==='ex'?'all':'ex';renderScholars()}},'기출 쟁점'):''));
+  if(SCH==='ex'){renderExams(t);return}
   const seg=el('div',{class:'seg',style:'margin:2px 6px 6px'},...[['all','다 보기'],['n','판례 가리기'],['t','결론 가리기']].map(([k,l])=>el('button',{'aria-pressed':String(SCH===k),onclick:()=>{SCH=k;SCH_OPEN.clear();renderScholars()}},l)));
   t.append(seg);
   G.forEach((g,gi)=>{if(g.part&&(gi===0||G[gi-1].part!==g.part))t.append(el('div',{class:'scp'},g.part));
@@ -1255,6 +1274,123 @@ function renderScholars(){const t=$('#tree');t.textContent='';const G=D.scholars
       t.append(el('div',{class:'sci'},
         el('div',{class:'nm',style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap'},...(SCH==='n'&&!op?[cover()]:[it.n,it.k?el('span',{style:'font-weight:400;font-size:13px;color:var(--ink-3)'},it.k):'']),...it.p.map(p=>el('button',{class:'pchip',onclick:()=>{jumpTo(p,0);if(window.innerWidth<=820)$('#side').classList.remove('open')}},pageLabel(p)))),
         el('div',{class:'th'},SCH==='t'&&!op?cover():it.t)))})})}
+
+/* ---------- 기출 쟁점 ---------- 교재에 인쇄된 「○년 노무사」 표시를 모은 것 */
+function renderExams(t){const by=new Map();for(const e of D.exams)for(const y of e.years){if(!by.has(y))by.set(y,[]);by.get(y).push(e)}
+  t.append(el('div',{class:'trn'},'교재에 「○○년 노무사」로 표시된 쟁점입니다. 누르면 그 자리로 갑니다.'));
+  for(const y of [...by.keys()].sort((a,b)=>b-a)){t.append(el('div',{class:'law'},'20'+y+'년',el('span',{},by.get(y).length+'개')));
+    for(const e of by.get(y))t.append(el('div',{class:'art exr',onclick:()=>{jumpTo(e.p,e.y,true,[.1,e.y-.004,.8,.024]);if(window.innerWidth<=820)$('#side').classList.remove('open')}},el('span',{class:'ext'},e.t),el('span',{class:'dt2'},themeAt(e.p,e.y)+' · '+pageLabel(e.p))))}}
+function themeAt(p,y){const h=headBefore(p,y,h=>h.lv===1||h.lv===2);return h?h.t:''}
+
+/* ---------- 조문·판례 팝업 ---------- */
+const lawArt=(l,a)=>D.lawtx&&D.lawtx[l]&&D.lawtx[l].arts[a]||null;
+const dDot=d=>d.split('-').map(Number).join('. ')+'.';
+/* 조문 글 → 줄마다 상자. detail(제1항 제2호)이 있으면 그 항·호를 강조한다 */
+function lawBody(l,a,detail){const A=lawArt(l,a);const box=el('div',{class:'lawtx'});if(!A)return box;
+  const hs=[...String(detail||'').matchAll(/제(\d+)항/g)].map(m=>+m[1]),os=[...String(detail||'').matchAll(/제(\d+)호/g)].map(m=>+m[1]);let cur=0;
+  for(const ln of A[1].split('\n')){const t=ln.trim();if(!t)continue;const c=t.charCodeAt(0);if(c>=0x2460&&c<=0x2473)cur=c-0x245F;else if(c>=0x3251&&c<=0x325F)cur=c-0x3251+21;
+    const ho=t.match(/^(\d+)(?:의\d+)?\. /),mok=/^[가-하]\. /.test(t);const inH=!hs.length||hs.includes(cur||1);
+    let on=false;if(os.length)on=inH&&ho&&os.includes(+ho[1]);else if(hs.length)on=hs.includes(cur)&&!ho&&!mok;
+    box.append(el('div',{class:'ll'+(ho?' ho':mok?' mok':'')+(on?' on':'')},t))}
+  return box}
+function lawMeta(l){const L=D.lawtx&&D.lawtx[l];if(!L)return '';const f=L.date>today();return L.name+' · '+dDot(L.date)+(f?' 시행 예정(개정 반영)':' 시행')}
+function lawRefs(l,a){return items('stats').filter(x=>x.law===l&&x.art+(x.sub||'')===a)}
+function refChips(rs,close){return el('div',{class:'chips'},...[...new Map(rs.map(r=>[r.p,r])).values()].map(r=>el('button',{class:'pchip',onclick:()=>{close();jumpTo(r.p,r.r[0][1],true,pad(r.r[0],.006,.004))}},pageLabel(r.p))))}
+function lawPop(t){const a=t.art+(t.sub||''),A=lawArt(t.law,a);const body=el('div',{class:'sb'});let close=()=>{};
+  if(A)body.append(el('div',{class:'lawm'},lawMeta(t.law)),lawBody(t.law,a,t.detail));
+  else body.append(el('p',{},/^구 /.test(t.law)?'옛 법(구법) 조문입니다. 지금 법과 조 번호나 내용이 다를 수 있어 원문을 싣지 않았습니다.':'원문이 들어 있지 않은 조문입니다.'));
+  body.append(el('div',{class:'lawm'},'교재에서 나오는 쪽'),refChips(lawRefs(t.law,a),()=>close()),el('div',{class:'trb'},el('button',{onclick:()=>{close();showStat(t)}},'조문 탭에서 보기')));
+  close=sheet(t.law+' 제'+t.art+'조'+(t.sub||'')+(A&&A[0]?' ('+A[0]+')':'')+(t.detail?' · '+t.detail:''),body)}
+/* 인용된 자리의 앞 줄부터 잘라 보여 준다. 같은 문단만(줄 사이가 벌어지면 멈춤) */
+function ctxRect(p,r,up=3,dn=1){const L=searchOf(p).filter(s=>s[3]>.02).slice().sort((a,b)=>a[2]-b[2]);const cy=r[1]+r[3]/2;let k=-1,bd=.012;L.forEach((s,i)=>{const d=Math.abs(s[2]+s[4]/2-cy);if(d<bd){bd=d;k=i}});
+  let y0=r[1],y1=r[1]+r[3];if(k>=0){y0=Math.min(y0,L[k][2]);y1=Math.max(y1,L[k][2]+L[k][4]);let n=0,y=L[k][2];for(let i=k-1;i>=0&&n<up;i--){const d=y-L[i][2];if(d<.004)continue;if(d>.034)break;y=L[i][2];y0=y;n++}
+    n=0;y=L[k][2];for(let i=k+1;i<L.length&&n<dn;i++){const d=L[i][2]-y;if(d<.004)continue;if(d>.034)break;y=L[i][2];y1=y+L[i][4];n++}}
+  y0=Math.max(0,y0-.007);return [.09,y0,.82,Math.min(1,y1+.007)-y0]}
+function casePop(no){const L=items('cases').filter(c=>c.no===no);const B=(D.boxes||[]).filter(b=>b.no.includes(no));const body=el('div',{class:'sb'});let close=()=>{};
+  if(B.length)body.append(el('div',{class:'trb'},...B.map(b=>el('button',{onclick:()=>{close();trOpen('case','quiz',b.id)}},'판례 훈련 · '+b.t))));
+  const seen=new Set();for(const c of L){if(seen.has(c.p))continue;seen.add(c.p);if(seen.size>8)break;
+    body.append(el('div',{class:'csx',onclick:()=>{close();jumpTo(c.p,c.r[0][1],true,pad(c.r[0],.006,.004))}},el('div',{class:'lawm'},themeAt(c.p,c.r[0][1])+' · '+pageLabel(c.p)),cropEl(c.p,ctxRect(c.p,c.r[0],4,0))))}
+  close=sheet(no+' · 교재 '+new Set(L.map(c=>c.p)).size+'곳',body)}
+
+/* ---------- 판례·조문 훈련, 모아보기 ----------
+   판례: 박스를 사실관계 → 쟁점 → 적용 → 결론 순서로 하나씩 연다. 조문: 교재 문장이나 조문 글을 보고 몇 조인지 떠올린다.
+   맞음·틀림은 U.tr에 저장한다(빈칸 기록과 따로). */
+const TRV={kind:'case',view:'quiz',scope:'all',pick:'all',part:'ic',law:'근기법',ask:'ctx',hide:'',sh:null,i:0,open:0,ref:0,seen:new Set()};let TRIO=null;
+const STEP={f:'사실관계',i:'쟁점',a:'적용',c:'결론'};
+function trKey(x){return TRV.kind==='case'?x.id:'law|'+x.law+'|'+x.a}
+function trRec(x){return (U.tr||{})[trKey(x)]}
+let LAWI=null;
+function lawItems(){if(LAWI&&LAWI.src===D.lawtx)return LAWI.L;const m=new Map();for(const t of items('stats')){const a=t.art+(t.sub||'');if(!lawArt(t.law,a))continue;const k=t.law+'|'+a;if(!m.has(k))m.set(k,{law:t.law,a,n:t.art*100+(t.sub?+t.sub.slice(1):0),refs:[]});const x=m.get(k);x.refs.push(t);if(D.paws&&D.paws.has(t.id))x.paw=true}
+  const L=[...m.values()].sort((x,y)=>{const p=lawKey(x.law),q=lawKey(y.law);return p[0]-q[0]||p[1].localeCompare(q[1],'ko')||p[2]-q[2]||p[3]-q[3]||x.n-y.n});LAWI={src:D.lawtx,L};return L}
+function trList(){let L=TRV.kind==='case'?(D.boxes||[]):lawItems();
+  if(TRV.kind==='case'&&TRV.scope!=='all')L=L.filter(b=>TRV.scope[0]==='P'?partOf(b.p)===TRV.scope.slice(1):b.g===TRV.scope.slice(1));
+  if(TRV.kind==='law'&&TRV.law!=='all')L=L.filter(x=>x.law===TRV.law||x.law.startsWith(TRV.law+' 시행'));
+  const k=TRV.pick;if(k==='A')L=L.filter(b=>b.k==='A급');else if(k==='ex')L=L.filter(b=>b.ex.length);else if(k==='paw')L=L.filter(x=>x.paw);else if(k==='ng')L=L.filter(x=>{const r=trRec(x);return r&&r.last==='ng'});else if(k==='new')L=L.filter(x=>!trRec(x)||TRV.seen.has(trKey(x)));
+  if(TRV.view==='quiz'&&TRV.sh)L=L.slice().sort((a,b)=>rnd(trKey(a))-rnd(trKey(b)));return L}
+function rnd(k){let h=TRV.sh;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;return Math.imul(h^(h>>>13),2654435761)>>>0}
+function partOf(p){const h=headBefore(p,1,h=>h.lv===0);const m=h&&h.t.match(/PART\s*(\d+)/i);return m?m[1]:''}
+function trOpen(kind,view,id){if(TRV.kind!==kind){TRV.pick='all'}TRV.kind=kind;TRV.view=view;TRV.i=0;TRV.open=0;TRV.ref=0;TRV.seen.clear();
+  if(id){TRV.scope='all';TRV.pick='all';TRV.sh=null;TRV.i=Math.max(0,trList().findIndex(b=>b.id===id))}
+  let v=$('#trv');if(!v){v=el('div',{id:'trv',class:'ovl'});document.body.append(v)}trDraw(true)}
+function trClose(){const v=$('#trv');if(v)v.remove();if(TRIO){TRIO.disconnect();TRIO=null}if(SIDE==='sc'||SIDE==='st')renderTree()}
+function trGo(d){TRV.i+=d;TRV.open=0;TRV.ref=0;trDraw(true)}
+function trSet(o){Object.assign(TRV,o);TRV.i=0;TRV.open=0;TRV.ref=0;TRV.seen.clear();trDraw(true)}
+function trSel(v,opts,f){const s=el('select',{onchange:e=>f(e.target.value)},...opts.map(([a,b])=>el('option',{value:a},b)));s.value=v;return s}
+function trBar(L){const cs=TRV.kind==='case',q=TRV.view==='quiz';const tg=(lab,on,f)=>el('button',{'aria-pressed':String(on),onclick:f},lab);
+  const themes=[...new Set((D.boxes||[]).map(b=>b.g))],parts=[...new Set((D.boxes||[]).map(b=>partOf(b.p)))].filter(Boolean);
+  const laws=[...new Set(lawItems().map(x=>x.law.replace(/ 시행(령|규칙)$/,'')))];
+  return el('div',{class:'bar'},el('b',{},(cs?'판례 ':'조문 ')+(q?'훈련':'모아보기')),
+    cs?trSel(TRV.scope,[['all','교재 전체'],...parts.map(p=>['P'+p,'PART '+p]),...themes.map(t=>['T'+t,t])],v=>trSet({scope:v})):trSel(TRV.law,[['all','모든 법'],...laws.map(l=>[l,l])],v=>trSet({law:v})),
+    trSel(TRV.pick,cs?[['all','판례 전부'],['A','A급만'],['ex','기출 쟁점만'],['ng','틀린 것만'],['new','안 푼 것만']]:[['all','조문 전부'],['paw','발바닥 표시만'],['ng','틀린 것만'],['new','안 푼 것만']],v=>trSet({pick:v})),
+    q&&!cs?trSel(TRV.ask,[['ctx','교재 문장 → 몇 조?'],['txt','조문 글 → 몇 조?'],['no','몇 조 → 내용?']],v=>trSet({ask:v})):'',
+    !q&&cs?trSel(TRV.part,[['ic','쟁점·결론'],['fiac','전부'],['iac','사실관계 빼고'],['c','결론만']],v=>{TRV.part=v;trDraw(true)}):'',
+    !q&&!cs?trSel(TRV.hide,[['','다 보기'],['n','조 번호 가리기'],['t','내용 가리기']],v=>{TRV.hide=v;trDraw(true)}):'',
+    q?tg('섞기',!!TRV.sh,()=>trSet({sh:TRV.sh?null:1+Math.floor(Math.random()*1e9)})):'',
+    el('span',{class:'cnt'},q?(L.length?(TRV.i+1)+' / '+L.length:'0'):L.length+'개'),
+    q?el('button',{disabled:TRV.i<=0,'aria-label':'이전',onclick:()=>trGo(-1)},'◀'):'',q?el('button',{disabled:TRV.i>=L.length-1,'aria-label':'다음',onclick:()=>trGo(1)},'▶'):'',
+    el('span',{class:'sp'}),tg(q?'모아보기':'훈련',false,()=>{TRV.view=q?'list':'quiz';TRV.i=0;TRV.open=0;trDraw(true)}),el('button',{onclick:trClose},'닫기 ✕'))}
+function trMark(x,v){U.tr=U.tr||{};const k=trKey(x),r=U.tr[k]||{ok:0,ng:0};r[v]++;r.last=v;r.t=Date.now();U.tr[k]=r;TRV.seen.add(k);saveU('res');const L=trList();
+  if(TRV.pick==='ng'&&v==='ok'){TRV.open=0;TRV.ref=0;if(TRV.i>=L.length)TRV.i=Math.max(0,L.length-1);trDraw(true);return}
+  if(TRV.i<L.length-1)trGo(1);else{toast('마지막입니다');trDraw()}}
+function trBadges(x){const r=trRec(x);return [x.k==='A급'?el('span',{class:'bg a'},'A급'):'',x.ex&&x.ex.length?el('span',{class:'bg e'},'기출 쟁점 '+x.ex.map(y=>y+'년').join('·')):'',x.paw?el('span',{class:'bg p'},'발바닥'):'',r?el('span',{class:'bg '+r.last},'맞음 '+r.ok+' · 틀림 '+r.ng):'']}
+function trCrops(b,k){return el('div',{class:'crs'},...(b.s[k]||[]).map(([p,r])=>cropEl(p,r)))}
+function trGoto(p,y,r){trClose();jumpTo(p,y,!!r,r)}
+function trStep(){const L=trList(),x=L[TRV.i];if(!x)return;const n=trSteps(x);if(TRV.open<n){TRV.open++;trDraw();const v=$('#trv .scr'),e=v&&v.querySelector('[data-k="'+TRV.open+'"]');if(e)e.scrollIntoView({block:'nearest'})}}
+function trSteps(x){return TRV.kind==='case'?['f','i','a','c'].filter(k=>x.s[k]&&x.s[k].length).length-1:1}
+function trDraw(top){const v=$('#trv');if(!v)return;const L=trList();if(TRV.i>=L.length)TRV.i=Math.max(0,L.length-1);const os=v.querySelector('.scr'),oy=os&&!top?os.scrollTop:0;v.textContent='';if(TRIO){TRIO.disconnect();TRIO=null}
+  v.append(trBar(L));const sc=el('div',{class:'scr'});v.append(sc);
+  if(!L.length){sc.append(el('div',{class:'anh'},TRV.pick==='ng'?'틀린 것이 없습니다.':TRV.pick==='new'?'이 범위는 다 풀었습니다.':'이 범위에는 없습니다.'));return}
+  if(TRV.view==='list')(TRV.kind==='case'?caseList:lawList)(sc,L);else (TRV.kind==='case'?caseCard:lawCard)(sc,L[TRV.i]);
+  if(!top)sc.scrollTop=oy}
+function trJudge(x){return el('div',{class:'jd'},el('button',{class:'ok',onclick:()=>trMark(x,'ok')},'맞음'),el('button',{class:'ng',onclick:()=>trMark(x,'ng')},'틀림'))}
+function caseCard(sc,b){const S=['f','i','a','c'].filter(k=>b.s[k]&&b.s[k].length);const nm=TRV.open>=S.indexOf('i')||S[0]==='i';
+  const ask={i:'쟁점은 무엇인가?',a:'어떤 법리와 사정으로 판단했나?',c:'결론은?'};
+  sc.append(el('div',{class:'cd'},el('div',{class:'hd'},nm?el('b',{},b.t):el('span',{class:'dim'},'판례 이름은 쟁점을 열면 보입니다'),nm?el('span',{class:'dim'},b.no.join(', ')+' · '+b.g):'',...trBadges(b),el('span',{class:'sp'}),el('button',{onclick:()=>trGoto(b.p,b.y)},'교재에서 보기')),
+    ...S.map((k,j)=>j<=TRV.open?el('div',{class:'st1','data-k':j},el('div',{class:'lb'},STEP[k]),trCrops(b,k)):j===TRV.open+1?el('button',{class:'rv1',onclick:trStep},ask[k]+' — 떠올린 뒤 누르기'):''),
+    TRV.open>=S.length-1?trJudge(b):''))}
+function lawTitle(x,h){return x.law+' 제'+x.a.replace(/^(\d+)/,'$1조')+(h&&lawArt(x.law,x.a)[0]?' ('+lawArt(x.law,x.a)[0]+')':'')}
+function lawCard(sc,x){const op=TRV.open>0,A=lawArt(x.law,x.a);const cd=el('div',{class:'cd'});sc.append(cd);const refs=x.refs.slice().sort((a,b)=>(D.paws&&D.paws.has(b.id)?1:0)-(D.paws&&D.paws.has(a.id)?1:0));const t=refs[TRV.ref%refs.length];
+  const hd=el('div',{class:'hd'},op||TRV.ask==='no'?el('b',{},lawTitle(x,op)):el('b',{},'몇 조?'),...trBadges(x),el('span',{class:'sp'}),TRV.ask==='ctx'&&refs.length>1?el('button',{onclick:()=>{TRV.ref++;trDraw()}},'다른 자리 '+(TRV.ref%refs.length+1)+'/'+refs.length):'',op?el('button',{onclick:()=>trGoto(t.p,t.r[0][1],pad(t.r[0],.006,.004))},'교재에서 보기'):'');cd.append(hd);
+  if(TRV.ask==='ctx'){const R=ctxRect(t.p,t.r[0],4,t.r.length>1?1:0);
+    /* 가릴 곳: 이 조각 안의 조문 인용 모두(다른 조문이 답을 알려 주지 않게) */
+    const cv=op?[]:onPage('stats',t.p).flatMap(s=>s.r).filter(r=>r[1]+r[3]>R[1]&&r[1]<R[1]+R[3]);
+    cd.append(el('div',{class:'st1'},el('div',{class:'lb'},'교재 '+pageLabel(t.p)+(op&&t.detail?' · '+t.detail:'')),el('div',{class:'crs'},cropEl(t.p,R,cv.map(r=>pad(r,.003,.001))))))}
+  if(TRV.ask==='txt'&&!op)cd.append(el('div',{class:'st1'},el('div',{class:'lb'},'조문 글'),lawBody(x.law,x.a)));
+  if(!op){cd.append(el('button',{class:'rv1',onclick:trStep},TRV.ask==='no'?'내용을 떠올린 뒤 누르기':'몇 조인지 떠올린 뒤 누르기'));return}
+  cd.append(el('div',{class:'st1','data-k':1},el('div',{class:'lb'},lawMeta(x.law)),lawBody(x.law,x.a,TRV.ask==='ctx'?t.detail:'')),trJudge(x))}
+/* 모아보기: 그림은 화면에 가까워질 때만 만든다 */
+function caseList(sc,L){let g='';TRIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const b=e.target._b;TRIO.unobserve(e.target);for(const k of TRV.part)if(b.s[k]&&b.s[k].length)e.target.append(el('div',{class:'st1'},el('div',{class:'lb'},STEP[k]),trCrops(b,k)));e.target.style.minHeight=''}},{root:sc,rootMargin:'900px 0px'});
+  for(const b of L){if(b.g!==g){g=b.g;sc.append(el('div',{class:'gh'},g))}
+    const h=[...TRV.part].reduce((a,k)=>a+(b.s[k]||[]).reduce((q,[p,r])=>q+Math.min(sc.clientWidth-24,r[2]*1150)/((r[2]*D.pages[p].w)/(r[3]*D.pages[p].h)),0),60);
+    const c=el('div',{class:'cd',style:'min-height:'+Math.round(h)+'px'},el('div',{class:'hd'},el('b',{},b.t),el('span',{class:'dim'},b.no.join(', ')),...trBadges(b),el('span',{class:'sp'}),el('button',{onclick:()=>trOpen('case','quiz',b.id)},'훈련'),el('button',{onclick:()=>trGoto(b.p,b.y)},pageLabel(b.p))));c._b=b;sc.append(c);TRIO.observe(c)}}
+function lawList(sc,L){let g='';for(const x of L){if(x.law!==g){g=x.law;sc.append(el('div',{class:'gh'},g,el('span',{class:'dim'},' '+lawMeta(g))))}
+    const A=lawArt(x.law,x.a),long=A[1].length>700;const num=el('b',{},lawTitle(x,true)),tx=lawBody(x.law,x.a);if(long)tx.classList.add('fold');
+    const c=el('div',{class:'cd lw'},el('div',{class:'hd'},TRV.hide==='n'?cvr('조 번호 보기',num):num,...trBadges(x)),TRV.hide==='t'?cvr('내용 보기',tx,long):tx,long&&TRV.hide!=='t'?foldBtn(tx):'',refChips(x.refs,trClose));sc.append(c)}}
+function cvr(lab,real,long){const b=el('button',{class:'cvr',onclick:()=>{b.replaceWith(real);if(long)real.after(foldBtn(real))}},lab);return b}
+function foldBtn(tx){const b=el('button',{class:'mr',onclick:()=>{tx.classList.toggle('fold');b.textContent=tx.classList.contains('fold')?'전부 보기':'접기'}},'전부 보기');return b}
+document.addEventListener('keydown',e=>{if(!$('#trv')||!$('#sheet').hidden)return;if(e.target.closest&&e.target.closest('select,input,textarea'))return;
+  if(e.key==='Escape'){trClose();return}if(TRV.view!=='quiz')return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(e.target.blur)e.target.blur();trStep()}else if(e.key==='ArrowRight'&&TRV.i<trList().length-1)trGo(1);else if(e.key==='ArrowLeft'&&TRV.i>0)trGo(-1)});
 
 /* ---------- search ---------- */
 function cropEl(p,r,covers=[],padX=null){
@@ -1616,7 +1752,7 @@ function clearStart(){const p=REVSTART&&REVSTART.p;REVSTART=null;if(p!=null)rend
 function onBookTap(x,y){if(TAPT&&performance.now()-TAPT.t<320&&Math.hypot(x-TAPT.x,y-TAPT.y)<45){clearTimeout(TAPT.h);TAPT=null;setStartAt(x,y);return}
   if(TAPT)clearTimeout(TAPT.h);const r=$('#viewer').getBoundingClientRect();const right=x>=r.left+r.width*.5;
   TAPT={x,y,t:performance.now(),h:setTimeout(()=>{TAPT=null;if(right&&revealOn())revealNext()},300)}}
-function revealOn(){return mode!=='review'&&(has('blank')||has('recall'))&&$('#sheet').hidden&&!MMOPEN}
+function revealOn(){return !$('#trv')&&!$('#anv')&&mode!=='review'&&(has('blank')||has('recall'))&&$('#sheet').hidden&&!MMOPEN}
 document.addEventListener('keydown',e=>{
   if(!(e.key===' '||e.key==='Enter')||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;if(t&&(t.closest('input,textarea,select,[contenteditable]')))return;
@@ -2129,6 +2265,12 @@ async function loadRounds(){
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}
       /* 조문 표시(추가 파일): 편(rk)과 편 안 쪽(p)으로 적혀 있다 */
       for(const t of X.stats||[]){const q=RO[t.rk];if(!q||t.p>=q.n||t.law==='저작권법')continue; /* 저작권법은 판권지 안내문이라 뺀다 */const y={...t,id:(t.rk===LEG?'':t.rk+':')+t.id,p:t.p+q.start};delete y.rk;M.stats.push(y)}
+      /* 판례·조문 훈련 자료(tr1): 현행 조문 원문, 판례번호 자리, 판례 박스 구획, 기출 표시, 발바닥 조문 */
+      if(X.lawtx)M.lawtx={...(M.lawtx||{}),...X.lawtx};
+      for(const c of X.cases||[]){const q=RO[c.rk];if(!q||c.p>=q.n)continue;(M.cases=M.cases||[]).push({id:c.id,no:c.no,r:c.r,p:c.p+q.start})}
+      for(const b of X.boxes||[]){if(!RO[b.rk])continue;const y={...b,p:b.p+RO[b.rk].start,s:{}};delete y.rk;for(const [k,l] of Object.entries(b.s))y.s[k]=l.filter(v=>RO[v[0]]).map(v=>[v[1]+RO[v[0]].start,v.slice(2)]);(M.boxes=M.boxes||[]).push(y)}
+      for(const e of X.exams||[]){if(RO[e.rk])(M.exams=M.exams||[]).push({...e,p:e.p+RO[e.rk].start})}
+      if(X.paws)M.paws=new Set([...(M.paws||[]),...X.paws]);
       if(Array.isArray(X.struct))for(const g of X.struct){M.struct=M.struct||[];M.struct.push({...g,dir:'quiz/'+pid+'/'})}
       /* 목차 글자 고침(OCR 오류): 교재 묶음을 다시 넣지 않고 추가 파일로 고친다. old가 맞을 때만 바꾼다 */
       for(const f of X.headfix||[]){const id=(f.rk===LEG?'':f.rk+':')+f.id;const h=M.heads.find(h=>h.id===id);if(h&&(!f.old||h.t===f.old))h.t=f.t}}
@@ -2137,6 +2279,7 @@ async function loadRounds(){
    const ar=r=>r.reduce((a,x)=>a+x[2]*x[3],0),it=(A,B)=>{let s=0;for(const a of A)for(const b of B){const w=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),h=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);if(w>0&&h>0)s+=w*h}return s};
    for(const b of M.blanks)if(b.q==='bk')for(const c of by.get(b.p)||[]){const x=it(b.r,c.r);if(x>.35*Math.min(ar(b.r),ar(c.r))){b.ov=1;break}}}
   const f=M.rounds[0],l=M.rounds[M.rounds.length-1];
+  if(M.boxes)M.boxes.sort((a,b)=>a.p-b.p||a.y-b.y);if(M.exams)M.exams.sort((a,b)=>a.p-b.p||a.y-b.y);
   M.title=M.rounds.length>1?f.part.split('~')[0]+'~'+l.part.split('~').pop().replace(/^THEME\s*/,''):f.title;if(M.quiz&&M.rounds.length>1)M.quiz.title='쪽지시험';
   M.range=M.rounds.map(r=>r.title+': '+r.range).join(' / ');
   M.exam=M.rounds.map(r=>r.exam).join(' / ');
