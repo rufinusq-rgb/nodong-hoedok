@@ -441,7 +441,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
         <button data-mode="review">검수·편집</button>
       </div>
       <button class="tb" id="bandBtn" aria-pressed="true">목차 색</button>
-      <button class="tb" id="hnBtn" aria-pressed="true" title="목차 제목 옆에 바로 아래 항목 수(③ 등) 표시">목차 숫자</button>
+      <button class="tb" id="hnBtn" hidden style="display:none" aria-pressed="true" title="목차 제목 옆에 바로 아래 항목 수(③ 등) 표시">목차 숫자</button>
       <button class="tb" id="hlShowBtn" aria-pressed="true" title="내가 칠한 형광펜 보이기·숨기기">형광펜</button>
       <button class="tb" id="kwBtn" aria-pressed="true" title="읽기 화면에서 쪽지시험 키워드에 연분홍 형광펜">키워드</button>
       <button class="tb" id="qsBtn" aria-pressed="true" title="쪽지시험 답이 있는 범위를 왼쪽 여백에 보라 세로선으로 표시">쪽지 범위</button>
@@ -667,7 +667,7 @@ function renderPage(i){if(PG[i])PG[i].dirty=false;
     if(R){ov.append(rvBox('heads',h,hb,0,(h.lv>=3?'띠 '+(h.lv-2):'띠 없음')+' · '+h.t.slice(0,14)));continue}
     if(has('recall')&&h.lv>=4&&!trivialHead(h)&&!recallShown.has(h.id)){const bc=BANDC[Math.min(3,h.lv-3)];ov.append(boxEl(hb,'hc',{style:`left:${pct(hb[0])};top:${pct(hb[1])};width:${pct(Math.max(hb[2],.12))};height:${pct(hb[3])};box-shadow:inset 0 -4px 0 ${bc},inset 0 0 0 1.5px #4fb06c`,title:'눌러서 확인',onclick:()=>{recallShown.add(h.id);for(const b of blanksInHead(h))opened.add(b.id);renderPage(i);renderTree();updateSub()}}));continue}
     if(U.band&&h.lv>=3&&!repShown(i))ov.append(boxEl(hb,'band lv'+Math.min(4,h.lv-2)));
-    if(U.hn!==false){const c=headCounts().get(h.id);if(c){const lr=(h.r2&&h.r2.length)?h.r2[h.r2.length-1]:[h.x,h.y,h.w,h.h];{const bd=hcBadge(c,'hcnp',19,11.5,'바로 아래 항목 '+c+'개');bd.style.left=pct(lr[0]+lr[2]+.007);bd.style.top=pct(lr[1]+lr[3]/2);ov.append(bd)}}}
+    if(HN_ON){const c=headCounts().get(h.id);if(c){const lr=(h.r2&&h.r2.length)?h.r2[h.r2.length-1]:[h.x,h.y,h.w,h.h];{const bd=hcBadge(c,'hcnp',19,11.5,'바로 아래 항목 '+c+'개');bd.style.left=pct(lr[0]+lr[2]+.007);bd.style.top=pct(lr[1]+lr[3]/2);ov.append(bd)}}}
     if(U.band&&h.lv>=3&&!repShown(i)&&h.r2)for(const r of h.r2)ov.append(boxEl([r[0]-.0015,r[1]-.001,r[2]+.003,r[3]+.002],'band lv'+Math.min(4,h.lv-2)));   /* 두 줄 제목의 둘째 줄 */   /* 교체한 쪽은 PDF에 목차 형광펜이 이미 칠해져 있어 겹쳐 그리지 않는다 */
     if(has('recall')&&recallable(h)&&recallShown.has(h.id))ov.append(boxEl(hb,'',{style:`left:${pct(hb[0])};top:${pct(hb[1])};width:${pct(hb[2])};height:${pct(hb[3])};cursor:pointer;z-index:2`,title:'다시 가리기',onclick:ev=>{ev.stopPropagation();recallShown.delete(h.id);for(const b of blanksInHead(h))opened.delete(b.id);renderPage(i);renderTree();updateSub()}}));
   }
@@ -1074,7 +1074,7 @@ function anDraw(top){const v=$('#anv');if(!v)return;const B=answerBlocks();const
   const L=el('div',{class:'anl'});
   b.rows.forEach((r,k)=>{const op=ANV.all||ANV.open.has(k);const [no,tx]=anSplit(r.h.t);
     const row=el('div',{class:'anr'+(op?' op':''),style:'padding-left:'+(10+r.d*22)+'px',onclick:()=>{if(!op){ANV.open.add(k);anDraw()}else{v.remove();jumpTo(r.h.p,r.h.y,true)}}},
-      el('span',{class:'ann'},(ANV.num&&!op)?'□':no),op?el('span',{class:'ant'},tx):el('span',{class:'anc'},' '),(r.n>=2&&U.hn!==false)?hcBadge(r.n,'hcn',17,10.5,'바로 아래 항목 '+r.n+'개'):null);
+      el('span',{class:'ann'},(ANV.num&&!op)?'□':no),op?el('span',{class:'ant'},tx):el('span',{class:'anc'},' '),(r.n>=2&&HN_ON)?hcBadge(r.n,'hcn',17,10.5,'바로 아래 항목 '+r.n+'개'):null);
     L.append(row)});
   sc.append(L);v.append(sc);if(!top)sc.scrollTop=oy}
 function renderGz(){const t=$('#tree');t.textContent='';const G=D.struct||[];
@@ -1139,6 +1139,7 @@ function hcMet(t,fs){const k=t+'|'+fs;if(HCM.has(k))return HCM.get(k);const S=fs
   try{const c=(hcMet.c=hcMet.c||document.createElement('canvas').getContext('2d'));c.font='700 '+S+'px '+HCF;const m=c.measureText(t);
     if(m.actualBoundingBoxAscent>0)r={a:m.actualBoundingBoxAscent/20,d:m.actualBoundingBoxDescent/20,l:m.actualBoundingBoxLeft/20,rr:m.actualBoundingBoxRight/20}}catch(e){}
   HCM.set(k,r);return r}
+const HN_ON=false; // 노동법은 목차 개수 숫자를 쓰지 않음(2026-12-26 사용자 결정)
 function hcBadge(n,cls,size,fs,title){const t=String(n),M=hcMet(t,fs),iw=M.rr+M.l,h=size,w=Math.max(h,Math.ceil(iw+fs*.75)),sw=size>18?1.6:1.5;
   const sp=document.createElement('span');sp.className=cls;if(title)sp.title=title;
   sp.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="${sw/2}" y="${sw/2}" width="${w-sw}" height="${h-sw}" rx="${(h-sw)/2}" fill="rgba(255,255,255,.88)" stroke="#2f8f55" stroke-width="${sw}"/><text x="${(w/2-(M.rr-M.l)/2).toFixed(2)}" y="${(h/2+(M.a-M.d)/2).toFixed(2)}" font-family="${HCF.replace(/"/g,'')}" font-size="${fs}" font-weight="700" fill="#2f8f55">${t}</text></svg>`;
@@ -1171,7 +1172,7 @@ function renderTree(){
     const row=el('div',{class:'node'+(h.id===curH?' on':''),'data-lv':h.lv,'data-hid':h.id,onclick:e=>{if(hide){recallShown.add(h.id);renderTree();renderPage(h.p);return}jumpTo(h.p,h.y)}},
       el('button',{class:'tw','aria-label':col?'펼치기':'접기',onclick:e=>{e.stopPropagation();if(!hasK)return;col?collapsed.delete(h.id):collapsed.add(h.id);renderTree()}},hasK?(col?'▶':'▼'):''),
       h.lv>=3?el('span',{class:'mk lv'+Math.min(4,h.lv-2)}):el('span',{class:'mk'}),
-      el('span',{class:'tt'+(hide?' hidden-t':'')},hide?h.t.replace(/./g,'＿').slice(0,12):h.t,(U.hn!==false&&HC.has(h.id))?hcBadge(HC.get(h.id),'hcn',17,10.5,'바로 아래 항목 '+HC.get(h.id)+'개'):null),
+      el('span',{class:'tt'+(hide?' hidden-t':'')},hide?h.t.replace(/./g,'＿').slice(0,12):h.t,(HN_ON&&HC.has(h.id))?hcBadge(HC.get(h.id),'hcn',17,10.5,'바로 아래 항목 '+HC.get(h.id)+'개'):null),
       GZH.has(h.id)?el('span',{class:'gzb',title:'구조화 자료 키워드: '+GZH.get(h.id)},'구조'):null,
       el('span',{class:'pg'},/^\d/.test(D.pages[h.p].label)?D.pages[h.p].label.split(' ')[0]:''));
     if(h.exq)into.append(el('div',{class:'exq',onclick:()=>jumpTo(h.exq.p,Math.max(0,h.exq.y-.01))},h.exq.k||'예시문제'));

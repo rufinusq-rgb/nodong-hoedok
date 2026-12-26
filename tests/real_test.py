@@ -19,6 +19,7 @@ async def main():
         ck('짝수 쪽이 왼쪽',await n.evaluate("PG.every((P,k)=>k===0||(+D.pages[k].label%2===0)===(P.box.parentElement.firstElementChild===P.box)||P.box.parentElement.children.length===1)"))
         await n.click('#menuOpen') if await n.is_visible('#menuOpen') else None; await n.wait_for_timeout(300)
         for t in ('#tabToc','#tabDm','#tabSc','#tabAn'): await n.click(t); await n.wait_for_timeout(500); await n.screenshot(path=f'{O}/r_{t[4:]}.png')
+        ck('목차 개수 숫자 없음',await n.locator('.hcn,.hcnp').count()==0 and not await n.is_visible('#hnBtn'))
         await n.click('#tabToc'); await n.click('#quizBtn'); await n.wait_for_timeout(900); await n.screenshot(path=O+'/r_quiz.png'); await n.evaluate("document.querySelector('#sheet').hidden=true;openQuiz(D.quiz.items.find(x=>x.no==='17-3').q)"); await n.click("button:has-text('답 보기')"); await n.wait_for_timeout(700); await n.screenshot(path=O+'/r_card.png')
         await n.click("#sheet button:has-text('이 문항 빈칸')"); await n.wait_for_timeout(1500); await n.screenshot(path=O+'/r_qblank.png'); await n.evaluate("BQ=0;renderAll();updateSub()")
         await n.fill('#q','조정적상계'); await n.wait_for_timeout(600); ck('검색',await n.locator('#tree .res > *').count()>=2); await n.fill('#q','')
