@@ -2128,7 +2128,7 @@ async function loadRounds(){
       for(const b of X.blanks||[]){const r=RO[b.rk];if(!r)continue;M.blanks.push({...b,id:(b.rk===LEG?'':b.rk+':')+b.id,p:b.p+r.start,q:QP(b.q,b.qr)})}
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}
       /* 조문 표시(추가 파일): 편(rk)과 편 안 쪽(p)으로 적혀 있다 */
-      for(const t of X.stats||[]){const q=RO[t.rk];if(!q||t.p>=q.n)continue;const y={...t,id:(t.rk===LEG?'':t.rk+':')+t.id,p:t.p+q.start};delete y.rk;M.stats.push(y)}
+      for(const t of X.stats||[]){const q=RO[t.rk];if(!q||t.p>=q.n||t.law==='저작권법')continue; /* 저작권법은 판권지 안내문이라 뺀다 */const y={...t,id:(t.rk===LEG?'':t.rk+':')+t.id,p:t.p+q.start};delete y.rk;M.stats.push(y)}
       if(Array.isArray(X.struct))for(const g of X.struct){M.struct=M.struct||[];M.struct.push({...g,dir:'quiz/'+pid+'/'})}
       /* 목차 글자 고침(OCR 오류): 교재 묶음을 다시 넣지 않고 추가 파일로 고친다. old가 맞을 때만 바꾼다 */
       for(const f of X.headfix||[]){const id=(f.rk===LEG?'':f.rk+':')+f.id;const h=M.heads.find(h=>h.id===id);if(h&&(!f.old||h.t===f.old))h.t=f.t}}
