@@ -42,7 +42,11 @@ async function push(opt){
     if(e.code === 'shrink'){ const first = !shrink; shrink = {prev: e.prev, now: e.now, what: e.what || ('빈칸 ' + e.prev + '→' + e.now + '개')}; if(first) alert(e.message + '\n\n왼쪽 아래 ⚠ 표시를 눌러 확인해 주세요.'); } }
   finally{ pushing = false; paint(); }
 }
-function schedule(){ dirty = true; paint(); clearTimeout(timer); timer = setTimeout(push, 5000); }
+/* 마지막으로 바뀐 지 5초가 지나고, 손을 뗀 지 3초가 지났을 때 올린다(넘기거나 쓰는 도중에 올리면 잠깐 끊긴다). 계속 쓰고 있으면 1분마다 한 번은 올린다 */
+let touched = 0, since = 0;
+for(const ev of ['pointerdown','pointermove','touchmove','wheel','keydown']) window.addEventListener(ev, () => { touched = Date.now(); }, {passive: true, capture: true});
+function later(){ if(Date.now() - touched < 3000 && Date.now() - since < 60000){ timer = setTimeout(later, 1500); return; } since = 0; push(); }
+function schedule(){ dirty = true; if(!since) since = Date.now(); paint(); clearTimeout(timer); timer = setTimeout(later, 5000); }
 pill.addEventListener('click', async () => {
   if(hold){ hold = false; sessionStorage.removeItem('nodong:pullHops'); if(!Drive.token()){ try{ await Drive.connect(); }catch(e){ alert(e.message); return; } } await checkRemote(true, true); paint(); return; }
   if(shrink){

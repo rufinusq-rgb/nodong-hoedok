@@ -83,6 +83,8 @@ async def main():
         r=await n.evaluate("""()=>{const k0=U.add.hls.length;const ws=wordsOf(300).filter(w=>w[1]>.7);HLO.forEach((k,j)=>{U.hlc=k;const w=ws[j*4];mkTap(300,[w[0]+w[2]/2,w[1]+w[3]/2])});const k1=U.add.hls.length;const h=U.add.hls[k1-1].r[0];mkTap(300,[h[0]+h[2]/2,h[1]+h[3]/2]);const k2=U.add.hls.length;mkUndo();return [k1-k0,k2-k1,U.add.hls.length-k1]}""")
         ck('형광펜 6색·지우기·되돌리기',r==[6,-1,0],r); await n.screenshot(path=F+'/hl.png'); await n.click('#hlBtn'); await n.wait_for_timeout(1500)
         k=await n.evaluate(IDS)
+        # 갑자기 꺼짐(기록이 많아 임시본을 미뤄 쓰는 경우까지)
+        await n.evaluate("Store.pc.main=99")
         # 갑자기 꺼짐: 기기 저장을 막고 만든 뒤 탭을 바로 닫음
         await n.evaluate("Store.flush=async()=>{}"); await n.evaluate(MAKE,'kill'); await n.close(run_before_unload=False); n=await new(); await openapp(n,N)
         z=await n.evaluate(IDS); ck('갑자기 꺼져도 남음',all(q in z for q in ('m-kill','c-kill','d-kill','h-kill','메모 kill')) and all(i in z for i in json.loads(k)[0]))
