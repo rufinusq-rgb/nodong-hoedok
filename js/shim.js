@@ -6,6 +6,7 @@ const {Local, Drive, Sync, CFG} = window.NODONG;
 const BASE = new URL('./', location.href).href;
 
 /* ---------- 드라이브 저장 상태 표시 + 자동 올리기 ---------- */
+let bkTxt = '', bkOk = false, bkAt = 0;
 let dirty = false, timer = null, pushing = false, lastOk = 0, lastErr = '', shrink = null, leaving = false, hold = false;
 const pill = document.createElement('button');
 pill.id = 'cloudPill'; pill.type = 'button';
@@ -16,6 +17,7 @@ function paint(){
   let txt, warn = false;
   if(!Drive.configured()){ txt = '☁ 기기에만 저장 중'; warn = true; }
   else if(pushing) txt = '☁ 드라이브에 저장 중…';
+  else if(bkTxt && !shrink && !hold && Drive.token()) txt = bkTxt;
   else if(shrink){ txt = '⚠ ' + shrink.what + '로 줄어 저장 멈춤 · 눌러서 확인'; warn = true; }
   else if(hold){ txt = '⚠ 다른 기기 새 기록 있음 · 눌러서 받기'; warn = true; }
   else if(!Drive.token() && (dirty || !lastOk)){ txt = '☁ 드라이브 연결하기 (눌러 주세요)'; warn = true; }
@@ -108,6 +110,21 @@ async function checkRemote(force, force2){
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(() => checkRemote(true), 400); });
 window.addEventListener('focus', () => setTimeout(() => checkRemote(true), 400));
 setTimeout(() => checkRemote(true), 3000);
+
+/* ---------- 덜 올라간 교재·쪽지를 회독하는 동안 뒤에서 이어 올린다 ----------
+   손을 뗀 지 4초가 지났을 때 한 묶음씩 올린다. 끊겨도 다음에 이어서 올린다. */
+const {Backup} = window.NODONG;
+const calm = async () => { while(Date.now() - touched < 4000 || pushing) await new Promise(r => setTimeout(r, 1000)); };
+async function backfill(){
+  if(bkOk || leaving || !Drive.configured() || !Drive.token() || Backup.running || Date.now() - bkAt < 20000) return;
+  bkAt = Date.now();
+  try{ const t = await Backup.todo(); if(t && !(t.pk.length + t.pt.length)){ bkOk = true; return; }
+    await Backup.run((m, k, n) => { bkTxt = '☁ 교재 보관 ' + k + '/' + n; paint(); }, calm);
+    const t2 = await Backup.todo(); bkOk = !!t2 && !(t2.pk.length + t2.pt.length); }
+  catch(e){ console.warn('backfill', e); }
+  finally{ bkTxt = ''; paint(); }
+}
+setTimeout(backfill, 12000); setInterval(backfill, 45000);
 function mount(){ if(!document.body){ setTimeout(mount, 50); return; } document.body.appendChild(pill); paint(); }
 mount();
 Local.meta.get('pushedAt').then(t => { if(t){ lastOk = t; paint(); } });

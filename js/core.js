@@ -369,7 +369,9 @@ const Images = {
    기기에만 있으면 올리고, 드라이브에만 있으면 받아서 넣는다. 지우지 않는다. */
 const Patches = {
   file: id => '쪽지_' + id + '.zip',
-  async sync(log){
+  // 두 곳에서 동시에 부르거나 창이 두 개여도 한 번에 하나만 돈다(같은 파일이 두 번 올라가던 것 방지)
+  sync(log){ return locked('nodong-patches', () => Patches.sync0(log)); },
+  async sync0(log){
     const r = {up:0, down:0};
     if(!Drive.token()) return r;
     const files = await Drive.list('쪽지_'); const local = await Content.patches();
@@ -381,6 +383,43 @@ const Patches = {
   }
 };
 
-window.NODONG = {CFG, Local, Content, Drive, Sync, Images, Patches, stamp, lastWrite, mergeNote};
+/* 기기에는 있는데 드라이브에 없는 것(쪽지·교재 묶음)을 모두 올린다. 중간에 끊겨도 다음에 이어서 올린다.
+   첫 화면과 회독 화면이 함께 쓴다. say(상태 글)로 진행을 알린다 */
+const Backup = {
+  running: false,
+  async todo(){
+    if(!Drive.token()) return null;
+    const names = new Set((await Drive.list()).map(f => f.name)); const pk = [], pt = [];
+    for(const r of CFG.ROUNDS) if(!names.has(r.file) && await Content.has(r.key)) pk.push(r);
+    for(const id of await Content.patches()) if(!names.has(Patches.file(id))) pt.push(id);
+    return {pk, pt};
+  },
+  run(say, calm){ return locked('nodong-backup', async () => {
+    Backup.running = true; let n = 0;
+    try{
+      let t = await Backup.todo(); if(!t || !(t.pk.length + t.pt.length)) return 0;
+      if(!window.JSZip) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/jszip.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      const all = t.pk.length + t.pt.length;
+      if(t.pt.length){ say && say('쪽지시험·훈련 자료 보관 중', 0, all); await Patches.sync(); t = await Backup.todo(); n = all - t.pk.length - t.pt.length; }
+      for(const r of t.pk){
+        if(calm) await calm();
+        if(!Drive.token()) break;
+        say && say(r.title + ' 보관 중', n, all);
+        if(await Drive.find(r.file)){ n++; continue; }
+        await Drive.saveBlob(r.file, await Content.exportZip(r.key), 'application/zip'); n++;
+        say && say(r.title + ' 보관 완료', n, all);
+      }
+      return n;
+    } finally { Backup.running = false; }
+  }); }
+};
+// 같은 이름의 일은 이 브라우저의 모든 창에서 한 번에 하나만
+let _chain = {};
+function locked(name, fn){
+  if(navigator.locks) return navigator.locks.request(name, fn);
+  const p = (_chain[name] || Promise.resolve()).then(fn, fn); _chain[name] = p.catch(() => {}); return p;
+}
+
+window.NODONG = {CFG, Local, Content, Drive, Sync, Images, Patches, Backup, locked, stamp, lastWrite, mergeNote};
 window.NODONG_ROUNDS = CFG.ROUNDS.map(r => r.key);
 })();

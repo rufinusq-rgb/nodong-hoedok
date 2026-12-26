@@ -151,7 +151,7 @@ async function refreshAll(){
 
 async function uploadPkg(r, blob, btn){
   if(btn) btn.disabled = true; log(r.title + ' 교재 묶음을 드라이브에 올리는 중… (크기에 따라 몇 분)');
-  try{ await Drive.saveBlob(r.file, blob, 'application/zip'); log(r.title + ' 드라이브 보관 완료'); }
+  try{ await NODONG.locked('nodong-backup', () => Drive.saveBlob(r.file, blob, 'application/zip')); log(r.title + ' 드라이브 보관 완료'); }
   catch(e){ log('드라이브에 올리지 못함: ' + e.message); }
   if(btn) btn.disabled = false; await refreshContent();
 }
@@ -159,16 +159,9 @@ async function uploadPkg(r, blob, btn){
 // 기기에는 있는데 드라이브에 없는 교재 묶음을 올린다(넣을 때 연결이 끊겨 있었거나, 올리는 중에 화면을 떠난 경우).
 async function backfillPkgs(){
   if(busy || !Drive.token()) return;
-  let files; try{ files = await Drive.list(); }catch(e){ return; }
-  const todo = []; for(const r of CFG.ROUNDS) if(await Content.has(r.key) && !files.find(f => f.name === r.file)) todo.push(r);
-  if(!todo.length) return;
-  busy = true; $('#go').disabled = true;
-  for(const r of todo){
-    log(r.title + ' 교재가 드라이브에 없어서 올립니다. 「보관 완료」가 뜰 때까지 이 화면에 있어 주세요.');
-    try{ const blob = r._blob || await Content.exportZip(r.key); await uploadPkg(r, blob); delete r._blob; }
-    catch(e){ log(r.title + ' 올리지 못함: ' + e.message); }
-  }
-  busy = false; await refreshAll();
+  try{ await NODONG.Backup.run((m, k, n) => log(m.endsWith('완료') ? m.replace('보관 완료', '드라이브 보관 완료') + ' (' + k + '/' + n + ')' : m + '… 중간에 회독을 시작해도 이어서 올라갑니다.')); }
+  catch(e){ log('올리다 멈춤: ' + e.message + ' (다음에 열면 이어서 올립니다)'); }
+  await refreshAll();
 }
 
 async function fromDrive(r, f, btn){

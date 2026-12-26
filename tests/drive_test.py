@@ -63,5 +63,13 @@ async def main():
         r=json.loads(await n.evaluate(ID)); ck('PC가 태블릿 기록을 받음',r==[613,1048,89,['m-pc','m-tab'],['h-pc','h-tab'],['메모 pc','메모 tab'],2,2],r)
         # 다시 열어도 그대로, 인터넷 끊겨도 열림
         await c.set_offline(True); await n.goto(N+'app.html'); await n.wait_for_function(READY,timeout=60000); await n.wait_for_timeout(3000); ck('인터넷 없이도 그대로',json.loads(await n.evaluate(ID))==r); await n.evaluate("jumpTo(300,0)"); await n.wait_for_timeout(1500); ck('인터넷 없이 쪽 그림',await n.evaluate("PG[300].img.naturalWidth>0"))
+        # 교재를 먼저 넣고 나중에 연결, 올라가는 도중 회독 시작 → 회독 화면에서 이어 올림, 같은 파일이 두 번 생기지 않음
+        await c.close(); g.f.clear(); g.n=0; c3,m=await dev(1400,1000,False); await m.goto(N+'index.html#stay'); await m.wait_for_timeout(500); await m.set_input_files('#zipIn',Z); await log(m,'tr1'); await m.wait_for_timeout(1200)
+        await m.click('#drBtn'); await m.wait_for_timeout(2500); k0=sum(x['name'].startswith('교재_') for x in g.f.values()); m2=await c3.new_page(); await m2.goto(N+'index.html#stay'); await m2.wait_for_timeout(300); await m.click('#go'); await m.wait_for_function(READY,timeout=60000); await m2.close()
+        cnt=lambda:sum(x['name'].startswith('교재_') for x in g.f.values())
+        for _ in range(150):
+            if cnt()>=12 and sum(x['name'].startswith('쪽지_') for x in g.f.values())>=28: break
+            await m.wait_for_timeout(1000)
+        await m.wait_for_timeout(3000); nm=[x['name'] for x in g.f.values() if x['name'][:3] in('교재_','쪽지_')]; ck('떠나도 이어서 다 올라감',cnt()==12 and k0<12,(k0,cnt())); ck('같은 파일이 두 번 없음',len(nm)==len(set(nm))==40,len(nm))
         ck('오류 없음',not er,er[:3]); print('실패',bad); await b.close()
 asyncio.run(main())
