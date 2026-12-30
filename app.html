@@ -2283,6 +2283,9 @@ async function loadRounds(){
       /* 조문 표시(추가 파일): 편(rk)과 편 안 쪽(p)으로 적혀 있다 */
       for(const t of X.stats||[]){const q=RO[t.rk];if(!q||t.p>=q.n||t.law==='저작권법')continue; /* 저작권법은 판권지 안내문이라 뺀다 */const y={...t,id:(t.rk===LEG?'':t.rk+':')+t.id,p:t.p+q.start};delete y.rk;M.stats.push(y)}
       /* 판례·조문 훈련 자료(tr1): 현행 조문 원문, 판례번호 자리, 판례 박스 구획, 기출 표시, 발바닥 조문 */
+      /* 강사 두문자 보완(추가 파일): 빠진 것 넣기, 잘못 묶인 것 고치기. old(글자를 이은 것)가 맞을 때만 고친다 */
+      for(const d of X.dumunja||[]){const q=RO[d.rk];if(!q||d.p>=q.n)continue;const K=x=>(d.rk===LEG?'':d.rk+':')+x;const y={...d,id:K(d.id),p:d.p+q.start,cue:d.cue?K(d.cue):d.cue,t:d.t.map(t=>({...t,p:t.p+q.start}))};delete y.rk;if(!M.dumunja.some(v=>v.id===y.id))M.dumunja.push(y)}
+      for(const f of X.dmfix||[]){const id=(f.rk===LEG?'':f.rk+':')+f.id;const k=M.dumunja.findIndex(d=>d.id===id);if(k<0||M.dumunja[k].t.map(t=>t.c).join('')!==f.old)continue;if(f.hide)M.dumunja.splice(k,1);else M.dumunja[k].t=M.dumunja[k].t.slice(0,f.keep)}
       if(X.lawtx)M.lawtx={...(M.lawtx||{}),...X.lawtx};
       for(const c of X.cases||[]){const q=RO[c.rk];if(!q||c.p>=q.n)continue;(M.cases=M.cases||[]).push({id:c.id,no:c.no,r:c.r,p:c.p+q.start})}
       for(const b of X.boxes||[]){if(!RO[b.rk])continue;const y={...b,p:b.p+RO[b.rk].start,s:{}};delete y.rk;for(const [k,l] of Object.entries(b.s))y.s[k]=l.filter(v=>RO[v[0]]).map(v=>[v[1]+RO[v[0]].start,v.slice(2)]);(M.boxes=M.boxes||[]).push(y)}
