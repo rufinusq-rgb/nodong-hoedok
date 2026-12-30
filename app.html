@@ -1778,7 +1778,7 @@ function hlPalSync(){const P=$('#hlPal');if(!P)return;P.hidden=MKB!=='hl';P.text
   for(const k of HLO){const h=HLC[k];P.append(el('button',{class:'hlc'+(k===hlCur()?' on':''),title:h.n,'aria-label':h.n,'aria-pressed':String(k===hlCur()),onclick:e=>{e.stopPropagation();U.hlc=k;saveU();hlPalSync();toast(h.n)}},el('i',{style:`background:${hlRGB(k)};${h.low?'height:50%;top:50%':''}`})))}}
 function hlAt(i,pt){return onPage('hls',i).find(h=>h.r.some(r=>pt[0]>=r[0]-.002&&pt[0]<=r[0]+r[2]+.002&&pt[1]>=r[1]-.002&&pt[1]<=r[1]+r[3]+.002))}
 let WLOAD=null,WDONE=false;function loadWords(){return WLOAD||(WLOAD=(async()=>{WORDS={};const R0=D.rounds.map(r=>r.key);let off=0;
-  for(let k=0;k<R0.length;k++){try{const w=await fetch('data/'+R0[k]+'_words.json').then(x=>x.json());for(const [p,ws] of Object.entries(w))WORDS[+p+off]=ws}catch(e){}
+  for(let k=0;k<R0.length;k++){try{const w=await fetch('data/'+R0[k]+'_words.json').then(x=>x.json());for(const [p,ws] of Object.entries(w))WORDS[+p+off]=ROTP.has(+p+off)?ws.map(v=>{const n=rotRect(+p+off,v);if(v[5])n[5]=v[5].map(x=>x+n[0]-v[0]);return n}):ws}catch(e){}
     off+=D.rounds[k].n}WDONE=true;return WORDS})())}
 /* 두문자 두 종류: 강사 두문자(예전부터 있던 것, 진한 하늘색) / 내 두문자(own:1, 연한 하늘색). 버튼도 둘. */
 function dmBtnEl(){return DMB&&DMB.own?$('#dmBtn2'):$('#dmBtn')}
@@ -2223,6 +2223,21 @@ $('#goForm').addEventListener('submit',e=>{e.preventDefault();const n=parseInt($
   const i=D.pages.findIndex(p=>parseInt(p.label,10)===n);
   if(i<0){const a=D.pages.map(p=>parseInt(p.label,10)).filter(x=>x>0);toast(n+'쪽은 아직 들어오지 않았습니다 ('+Math.min(...a)+'~'+Math.max(...a)+'쪽까지 있음)',3500);return}
   jumpTo(i,0);$('#goPage').blur()});
+/* 돌린 쪽의 좌표. 줄에 걸린 상자는 가로는 제자리에서, 세로는 그 줄 한가운데를 기준으로 옮긴다(글자 상자의 세로값이 줄 단위라서). 줄이 아니면 자기 한가운데 기준 */
+const ROTP=new Map();
+function rotRect(p,r){const R=ROTP.get(p);if(!R)return r;const [x,y,w,h]=r,cx=x+w/2,cy=y+h/2;let px=cx;
+  if(h<.03)for(const q of R.ln)if(Math.abs(q[1]+q[3]/2-cy)<.003&&cx>=q[0]-.003&&cx<=q[0]+q[2]+.003){px=q[0]+q[2]/2;break}
+  const W=1309,H=1851,Y=(cy-.5)*H;const nx=(R.c*(cx-.5)*W+R.s*Y)/W+.5,ny=(-R.s*(px-.5)*W+R.c*Y)/H+.5;
+  return [nx-w/2,ny-h/2,w,h,...r.slice(4)]}
+function straighten(M){ROTP.clear();for(const pg of M.pages)if(pg.rot){const t=pg.rot*Math.PI/180;ROTP.set(pg.i,{c:Math.cos(t),s:Math.sin(t),ln:[]})}
+  if(!ROTP.size)return;for(const q of M.search){const R=ROTP.get(q[0]);if(R)R.ln.push(q.slice(1,5))}
+  const all=(p,l)=>l&&ROTP.has(p)?l.map(r=>rotRect(p,r)):l;
+  for(const b of M.blanks){b.r=all(b.p,b.r);b.k=all(b.p,b.k)}
+  for(const k of ['stats','cases'])for(const t of M[k]||[])t.r=all(t.p,t.r);
+  for(const h of M.heads)if(ROTP.has(h.p)&&h.w)[h.x,h.y]=rotRect(h.p,[h.x,h.y,h.w,h.h]);
+  for(const d of M.dumunja)for(const t of d.t||[])if(t.r)t.r=rotRect(t.p,t.r);
+  for(const b of M.boxes||[])for(const k in b.s)b.s[k]=b.s[k].map(([p,r])=>[p,rotRect(p,r)]);
+  M.search=M.search.map(q=>ROTP.has(q[0])?[q[0],...rotRect(q[0],q.slice(1,5)),...q.slice(5)]:q)}
 /* ---------- 회차 합치기 ---------- */
 async function loadRounds(){
   /* 기기에 들어 있는 편만 열고, 넣은 순서와 상관없이 교재 쪽 번호 순서로 늘어놓는다. 기록은 모두 (편, 편 안 쪽번호)로 저장되므로 순서가 바뀌어도 밀리지 않는다. */
@@ -2259,6 +2274,8 @@ async function loadRounds(){
     const QR0=(q,qr)=>typeof q!=='number'?q:qr===LEG?q:parseInt(qr.slice(1),10)*1000+q;
     const PX=await Promise.all(PT.map(async pid=>{try{const x=await fetch('data/quiz/'+pid+'.json');return x.ok?await x.json():null}catch(e){return null}}));
     for(const [pk,pid] of PT.entries()){const X=PX[pk];
+      /* 기운 쪽 바로잡기(rtNN): 돌린 쪽 그림과 돌린 각도. 표시 자리는 다 합친 뒤 straighten에서 같은 각도로 옮긴다 */
+      for(const t of (X&&X.rot)||[]){const q=RO[t.rk];if(!q||t.p>=q.n)continue;const pg=M.pages[t.p+q.start];pg.rot=t.a;pg.src='quiz/'+pid+'/'+t.rk+'_p'+String(t.p).padStart(2,'0')+'.jpg'}
       if(!X||typeof X.qbase!=='number')continue;const QP=(q,qr)=>typeof q!=='number'?q:qr?QR0(q,qr):X.qbase+q;
       if(X.quiz&&X.quiz.items){M.quiz=M.quiz||{title:X.quiz.title,items:[]};X.quiz.items.forEach(it=>M.quiz.items.push({...it,q:X.qbase+it.q,no:it.no!=null?it.no:it.q,part:X.quiz.part||X.quiz.title,qt:X.quiz.title,key:'p:'+pid+':'+it.q,dir:'quiz/'+pid+'/'}))}
       for(const b of X.blanks||[]){const r=RO[b.rk];if(!r)continue;M.blanks.push({...b,id:(b.rk===LEG?'':b.rk+':')+b.id,p:b.p+r.start,q:QP(b.q,b.qr)})}
@@ -2275,6 +2292,7 @@ async function loadRounds(){
       /* 목차 글자 고침(OCR 오류): 교재 묶음을 다시 넣지 않고 추가 파일로 고친다. old가 맞을 때만 바꾼다 */
       for(const f of X.headfix||[]){const id=(f.rk===LEG?'':f.rk+':')+f.id;const h=M.heads.find(h=>h.id===id);if(h&&(!f.old||h.t===f.old))h.t=f.t}}
   }catch(e){console.warn('patches',e)}
+  straighten(M);
   {const by=new Map();for(const b of M.blanks)if(b.q!=='bk'&&typeof b.q==='number'){if(!by.has(b.p))by.set(b.p,[]);by.get(b.p).push(b)}
    const ar=r=>r.reduce((a,x)=>a+x[2]*x[3],0),it=(A,B)=>{let s=0;for(const a of A)for(const b of B){const w=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]),h=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);if(w>0&&h>0)s+=w*h}return s};
    for(const b of M.blanks)if(b.q==='bk')for(const c of by.get(b.p)||[]){const x=it(b.r,c.r);if(x>.35*Math.min(ar(b.r),ar(c.r))){b.ov=1;break}}}
