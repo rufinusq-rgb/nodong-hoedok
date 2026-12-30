@@ -13,14 +13,14 @@ async def main():
         await n.goto(N+'app.html'); await n.wait_for_function("typeof D!=='undefined'&&D&&PG.length&&Store.mode==='db'&&has('blank')",timeout=60000); await n.evaluate('loadWords()'); await n.wait_for_timeout(2000)
         J=lambda q:n.evaluate(q)
         dm=json.loads(await J("JSON.stringify(items('dumunja').slice().sort((a,b)=>dmOrd(a)-dmOrd(b)).map(d=>[D.pages[dmT(d)[0].p].label,dmT(d).map(dmChar).join(''),d.cueText,!!heads().find(h=>h.id===d.cue)]))"))
-        ck('두문자 62개',len(dm)==62,len(dm)); ck('276쪽 유돈원없유시효과',['276','유돈원없유시효과'] in [d[:2] for d in dm]); ck('사경공주',['387','사경공주'] in [d[:2] for d in dm]); ck('내관인종 없음',not any(d[1]=='내관인종' for d in dm)); ck('두문자마다 목차가 이어짐',all(d[3] for d in dm)); json.dump(dm,open(O+'/dm.json','w'),ensure_ascii=False)
+        ck('두문자 64개',len(dm)==64,len(dm)); ck('105 퇴연휴재감보·387 실구지자',['105','퇴연휴재감보'] in [d[:2] for d in dm] and ['387','실구지자'] in [d[:2] for d in dm],[d for d in dm if d[0] in('105','387')]); ck('276쪽 유돈원없유시효과',['276','유돈원없유시효과'] in [d[:2] for d in dm]); ck('사경공주',['387','사경공주'] in [d[:2] for d in dm]); ck('내관인종 없음',not any(d[1]=='내관인종' for d in dm)); ck('두문자마다 목차가 이어짐',all(d[3] for d in dm)); json.dump(dm,open(O+'/dm.json','w'),ensure_ascii=False)
         ck('조문 1057곳',await J('D.stats.length')==1057); ck('돌린 쪽',await J('D.pages.filter(p=>p.rot).length')==101)
         ck('id 겹침 없음',await J("['blanks','heads','dumunja','stats','cases'].every(k=>new Set(D[k].map(x=>x.id)).size===D[k].length)"))
         ck('자리가 쪽 안',await J("[...D.blanks,...D.stats,...D.cases].every(b=>b.p>=0&&b.p<613&&b.r.every(r=>r.every(isFinite)&&r[0]>=-.005&&r[1]>=0&&r[2]>0&&r[0]+r[2]<=1.01&&r[1]+r[3]<=1))"))
         ck('쪽 그림 613장',await J("(async()=>{const c=await caches.open('nodong-content-v1');for(const p of D.pages)if(!(await c.match(new URL(p.src,location.href).href)))return p.label;return true})()")==True)
         ck('쪽지 그림',await J("(async()=>{const c=await caches.open('nodong-content-v1');for(const q of D.quiz.items)for(const x of [...q.ask,...q.ans])if(!(await c.match(new URL(q.dir+x.img,location.href).href)))return q.no;return true})()")==True)
         ck('조문 원문 뜨는 곳',True,await J("JSON.stringify({뜸:D.stats.filter(t=>lawArt(t.law,t.art+(t.sub||''))).length,없음:[...new Set(D.stats.filter(t=>!lawArt(t.law,t.art+(t.sub||''))).map(t=>t.law+' '+t.art+(t.sub||'')))]})"))
-        for lb in ('273','276','387'): await J(f"PG[D.pages.findIndex(p=>p.label==='{lb}')].box.scrollIntoView()"); await n.wait_for_timeout(1500); await n.screenshot(path=f'{O}/f_{lb}.png')
+        for lb in ('273','276','387','105'): await J(f"PG[D.pages.findIndex(p=>p.label==='{lb}')].box.scrollIntoView()"); await n.wait_for_timeout(1500); await n.screenshot(path=f'{O}/f_{lb}.png')
         # 273쪽 밑줄 9개를 실제로 눌러 본다
         await J("PG[D.pages.findIndex(p=>p.label==='273')].box.scrollIntoView()"); await n.wait_for_timeout(1000)
         for t in json.loads(await J("JSON.stringify(D.stats.filter(t=>t.id.includes('fx1')).map(t=>({p:t.p,r:t.r[0],a:t.art,l:t.law})))")):
