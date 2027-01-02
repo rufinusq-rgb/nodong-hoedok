@@ -16,7 +16,8 @@ SC="""async([px,ms,n])=>{const v=document.querySelector('#viewer');const fr=[];l
  for(let k=0;k<n;k++){v.scrollTop+=px;await new Promise(r=>setTimeout(r,ms))}await new Promise(r=>setTimeout(r,900));run=false;const tot=fr.reduce((a,b)=>a+b,0);const s=fr.slice().sort((a,b)=>a-b);
  return {fps:Math.round(1000*fr.length/tot),p95:Math.round(s[Math.floor(s.length*.95)]),max:Math.round(s[s.length-1]),over50:fr.filter(x=>x>50).length,over100:fr.filter(x=>x>100).length}}"""
 async def main():
-    async with async_playwright() as p:
+    p=await async_playwright().start()
+    if p:
         c=await p.chromium.launch_persistent_context(sys.argv[1],executable_path='/usr/bin/google-chrome',args=['--no-sandbox'],viewport={'width':1280,'height':800},device_scale_factor=2,has_touch=True)
         n=await c.new_page(); errs=[]; n.on('pageerror',lambda e:errs.append(str(e))); n.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
         cdp=await c.new_cdp_session(n); await cdp.send('Emulation.setCPUThrottlingRate',{'rate':4}); await cdp.send('Performance.enable')
@@ -31,10 +32,10 @@ async def main():
             r.sort(key=lambda x:x[1]); print(f'{name:18} 계산 {r[1][0]:5} 화면까지 {r[1][1]:5} 멈춤합 {r[1][2]:5}')
         await n.evaluate("jumpTo(120,0)"); await n.wait_for_timeout(1500)
         print('느린 넘기기',await n.evaluate(SC,[60,16,150])); M=lambda:cdp.send('Performance.getMetrics'); a={x['name']:x['value'] for x in (await M())['metrics']}; print('빠른 넘기기',await n.evaluate(SC,[500,16,120])); b={x['name']:x['value'] for x in (await M())['metrics']}; print('  그동안 쓴 시간(초)',{k:round(b[k]-a[k],2) for k in ('Timestamp','TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration')})
-        await n.wait_for_timeout(1500)
-        await op('빈칸 열기',"()=>{const b=document.querySelector('#pages .bl:not(.open)');b.click()}")
+        await n.evaluate("jumpTo(120,0)"); await n.wait_for_timeout(1500)
+        await op('빈칸 열기',"()=>{let b;for(const i of visiblePages()){b=PG[i].ov.querySelector('.bl:not(.open)');if(b)break}if(b)b.click();else revealNext()}")
         await n.evaluate("(()=>{for(const i of visiblePages()){const e=PG[i].ov.querySelector('.bl:not(.open)');if(e)e.click()}})()")
-        await op('맞음 누르기',"()=>{const i=visiblePages()[0];let j=PG[i].ov.querySelector('.judge .o');if(!j){PG[i].ov.querySelector('.bl:not(.open)').click();j=PG[i].ov.querySelector('.judge .o')}j.click()}")
+        await op('맞음 누르기',"()=>{const i=visiblePages()[0];let j=PG[i].ov.querySelector('.judge .o');if(!j){const q=PG[i].ov.querySelector('.bl:not(.open)');if(!q){revealNext();return}q.click();j=PG[i].ov.querySelector('.judge .o')}j&&j.click()}")
         await op('다음 빈칸',"()=>revealNext()")
         await op('전체 열기/닫기',"()=>document.querySelector('#coreTg').click()")
         await op('빈칸 종류 바꾸기',"()=>{BQ=BQ?0:'bk';renderAll();updateSub()}")
@@ -52,4 +53,12 @@ async def main():
         m={x['name']:x['value'] for x in (await cdp.send('Performance.getMetrics'))['metrics']}
         cv=await n.evaluate("PG.reduce((a,P)=>a+(P.canvas?P.canvas.width*P.canvas.height*4:0),0)/1048576|0")
         print('메모리 MB',round(m['JSHeapUsedSize']/1048576),'요소',int(m['Nodes']),'펜 캔버스 MB',cv); print('오류',errs[:3]); await c.close()
-asyncio.run(main())
+async def safe():
+    import traceback,os
+    try: await asyncio.wait_for(asyncio.shield(t:=asyncio.ensure_future(wrapped())),240)
+    except BaseException: traceback.print_exc()
+    sys.stdout.flush(); os._exit(0)
+async def wrapped():
+    try: await main()
+    except BaseException as e: print('BAD',str(e)[:600],flush=True); raise
+asyncio.run(safe())
